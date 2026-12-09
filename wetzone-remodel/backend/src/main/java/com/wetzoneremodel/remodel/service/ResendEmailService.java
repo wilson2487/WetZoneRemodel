@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -23,16 +24,16 @@ public class ResendEmailService {
     private final String to;
 
     public ResendEmailService(
-            RestClient.Builder restClientBuilder,
             @Value("${resend.api-key}") String apiKey,
             @Value("${resend.from}") String from,
             @Value("${resend.to}") String to) {
         this.apiKey = apiKey;
         this.from = from;
         this.to = to;
-        this.resendClient = restClientBuilder
+        this.resendClient = RestClient.builder()
                 .baseUrl("https://api.resend.com")
-                .defaultHeader("Authorization", "Bearer " + apiKey)
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
+                .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .build();
     }
 
